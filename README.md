@@ -1,3 +1,18 @@
+## Project Contributors
+
+This project was developed collaboratively by graduate students
+at the University at Buffalo as part of the Data Intensive
+Computing (DIC) course.
+
+| Name | GitHub Profile |
+|------|----------------|
+| Chinmay Sadanand Jambhale | [@Hendrickson18](https://github.com/Hendrickson18) |
+| Aashima Kathuria | [@kathuria07](https://github.com/kathuria07) |
+| Kiana Williams | [@sudokw](https://github.com/sudokw) |
+
+All three team members receive equal credit for the
+research, development, and completion of this project.
+
 > **Version 8 (current):** Fixed the map alignment and viewport jump when selecting airports, changing routes, and using zoom. Explore Data and Predict Delay now retain only the original airport dropdowns. The map supports panning in both directions at higher zoom levels. All research data, model outputs, and existing page features are preserved.
 
 > **Version 7 upgrade:** The approved usability and research-presentation changes are implemented. See [`V7_UPGRADE_SUMMARY.md`](V7_UPGRADE_SUMMARY.md). This build retains all V6 research outputs and V2 MLlib classifications. The map supports online coordinate enrichment; the optional local geodata-builder enables a fully offline extended airport map without inventing coordinates.
