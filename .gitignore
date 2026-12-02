@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Local configuration, access credentials and API tokens
+.env
+.env.*
+!.env.example
+*credentials*
+*secrets*
+
+# Editor and OS
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Generated browser screenshots
+/tests/*-desktop.png
+/tests/*-mobile.png
+/tests/homepage-preview.png
+
+# Archive outputs and runtime logs
+*.log
+*.zip

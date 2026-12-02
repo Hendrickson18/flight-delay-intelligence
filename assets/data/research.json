@@ -1,0 +1,356 @@
+{
+  "meta": {
+    "name": "Flight Delay Intelligence",
+    "range": "July 2023 \u2013 June 2026",
+    "dataset": "US Bureau of Transportation Statistics; project Phase 3 notebooks",
+    "airline_hour_metric": "Departure delayed by at least 15 minutes (DEP_DEL15) among noncancelled flights with valid indicator",
+    "model_target": "Arrival delayed by at least 15 minutes (ARR_DEL15) among eligible Gold modeling flights",
+    "sourceRecords": 21076403,
+    "bronzeRecords": 19076201,
+    "silverRecords": 19076194,
+    "goldRecords": 18729374,
+    "goldDelayedArrival": 4065260,
+    "goldOnTimeArrival": 14664114,
+    "sourceUrl": "https://www.transtats.bts.gov/DL_SelectFields.aspx?gnoyr_VQ=FGJ&QO_fu146_anzr=b0-gvzr"
+  },
+  "airlines": [
+    {
+      "code": "F9",
+      "name": "Frontier",
+      "total": 549801,
+      "eligible": 538162,
+      "delayed": 149153,
+      "cancelled": 11639,
+      "rate": 27.72
+    },
+    {
+      "code": "B6",
+      "name": "JetBlue",
+      "total": 654889,
+      "eligible": 641765,
+      "delayed": 174955,
+      "cancelled": 13124,
+      "rate": 27.26
+    },
+    {
+      "code": "NK",
+      "name": "Spirit",
+      "total": 568047,
+      "eligible": 555649,
+      "delayed": 144197,
+      "cancelled": 12398,
+      "rate": 25.95
+    },
+    {
+      "code": "WN",
+      "name": "Southwest",
+      "total": 3856868,
+      "eligible": 3823314,
+      "delayed": 974890,
+      "cancelled": 33554,
+      "rate": 25.5
+    },
+    {
+      "code": "AA",
+      "name": "American",
+      "total": 2658605,
+      "eligible": 2609751,
+      "delayed": 661116,
+      "cancelled": 48854,
+      "rate": 25.33
+    },
+    {
+      "code": "G4",
+      "name": "Allegiant",
+      "total": 336272,
+      "eligible": 333525,
+      "delayed": 76745,
+      "cancelled": 2747,
+      "rate": 23.01
+    },
+    {
+      "code": "OH",
+      "name": "PSA Airlines",
+      "total": 625824,
+      "eligible": 603790,
+      "delayed": 136315,
+      "cancelled": 22034,
+      "rate": 22.58
+    },
+    {
+      "code": "AS",
+      "name": "Alaska",
+      "total": 713822,
+      "eligible": 704270,
+      "delayed": 139580,
+      "cancelled": 9552,
+      "rate": 19.82
+    },
+    {
+      "code": "UA",
+      "name": "United",
+      "total": 2126739,
+      "eligible": 2100034,
+      "delayed": 398273,
+      "cancelled": 26705,
+      "rate": 18.97
+    },
+    {
+      "code": "MQ",
+      "name": "Envoy Air",
+      "total": 778964,
+      "eligible": 763935,
+      "delayed": 140611,
+      "cancelled": 15029,
+      "rate": 18.41
+    },
+    {
+      "code": "DL",
+      "name": "Delta",
+      "total": 2763995,
+      "eligible": 2730661,
+      "delayed": 491046,
+      "cancelled": 33334,
+      "rate": 17.98
+    },
+    {
+      "code": "OO",
+      "name": "SkyWest",
+      "total": 2131682,
+      "eligible": 2102244,
+      "delayed": 371961,
+      "cancelled": 29438,
+      "rate": 17.69
+    },
+    {
+      "code": "YX",
+      "name": "Republic",
+      "total": 880035,
+      "eligible": 850839,
+      "delayed": 129405,
+      "cancelled": 29196,
+      "rate": 15.21
+    },
+    {
+      "code": "9E",
+      "name": "Endeavor Air",
+      "total": 253521,
+      "eligible": 246614,
+      "delayed": 36428,
+      "cancelled": 6907,
+      "rate": 14.77
+    },
+    {
+      "code": "HA",
+      "name": "Hawaiian",
+      "total": 177130,
+      "eligible": 175341,
+      "delayed": 25400,
+      "cancelled": 1789,
+      "rate": 14.49
+    }
+  ],
+  "hours": [
+    {
+      "hour": 0,
+      "eligible": 30602,
+      "delayed": 7133,
+      "rate": 23.31
+    },
+    {
+      "hour": 1,
+      "eligible": 10163,
+      "delayed": 2235,
+      "rate": 21.99
+    },
+    {
+      "hour": 2,
+      "eligible": 3950,
+      "delayed": 924,
+      "rate": 23.39
+    },
+    {
+      "hour": 3,
+      "eligible": 2235,
+      "delayed": 515,
+      "rate": 23.04
+    },
+    {
+      "hour": 4,
+      "eligible": 1040,
+      "delayed": 192,
+      "rate": 18.46
+    },
+    {
+      "hour": 5,
+      "eligible": 532338,
+      "delayed": 40536,
+      "rate": 7.61
+    },
+    {
+      "hour": 6,
+      "eligible": 1305949,
+      "delayed": 102742,
+      "rate": 7.87
+    },
+    {
+      "hour": 7,
+      "eligible": 1345846,
+      "delayed": 134693,
+      "rate": 10.01
+    },
+    {
+      "hour": 8,
+      "eligible": 1284119,
+      "delayed": 155094,
+      "rate": 12.08
+    },
+    {
+      "hour": 9,
+      "eligible": 1055963,
+      "delayed": 153913,
+      "rate": 14.58
+    },
+    {
+      "hour": 10,
+      "eligible": 1178218,
+      "delayed": 197435,
+      "rate": 16.76
+    },
+    {
+      "hour": 11,
+      "eligible": 1164118,
+      "delayed": 218753,
+      "rate": 18.79
+    },
+    {
+      "hour": 12,
+      "eligible": 1118441,
+      "delayed": 231594,
+      "rate": 20.71
+    },
+    {
+      "hour": 13,
+      "eligible": 1121489,
+      "delayed": 253377,
+      "rate": 22.59
+    },
+    {
+      "hour": 14,
+      "eligible": 1073910,
+      "delayed": 269794,
+      "rate": 25.12
+    },
+    {
+      "hour": 15,
+      "eligible": 1080985,
+      "delayed": 291654,
+      "rate": 26.98
+    },
+    {
+      "hour": 16,
+      "eligible": 1075427,
+      "delayed": 306556,
+      "rate": 28.51
+    },
+    {
+      "hour": 17,
+      "eligible": 1173480,
+      "delayed": 343642,
+      "rate": 29.28
+    },
+    {
+      "hour": 18,
+      "eligible": 1130409,
+      "delayed": 352434,
+      "rate": 31.18
+    },
+    {
+      "hour": 19,
+      "eligible": 1022141,
+      "delayed": 334251,
+      "rate": 32.7
+    },
+    {
+      "hour": 20,
+      "eligible": 838038,
+      "delayed": 280439,
+      "rate": 33.46
+    },
+    {
+      "hour": 21,
+      "eligible": 635682,
+      "delayed": 199729,
+      "rate": 31.42
+    },
+    {
+      "hour": 22,
+      "eligible": 435836,
+      "delayed": 133887,
+      "rate": 30.72
+    },
+    {
+      "hour": 23,
+      "eligible": 159515,
+      "delayed": 38553,
+      "rate": 24.17
+    }
+  ],
+  "models": {
+    "phase2": [
+      {
+        "key": "lr2",
+        "name": "Logistic Regression",
+        "accuracy": 0.607,
+        "precision": 0.325,
+        "recall": 0.655,
+        "f1": 0.434,
+        "auc": 0.67
+      },
+      {
+        "key": "rf2",
+        "name": "Random Forest",
+        "accuracy": 0.643,
+        "precision": 0.346,
+        "recall": 0.619,
+        "f1": 0.444,
+        "auc": 0.684
+      },
+      {
+        "key": "xgb2",
+        "name": "XGBoost",
+        "accuracy": null,
+        "precision": 0.347,
+        "recall": 0.627,
+        "f1": 0.447,
+        "auc": 0.687
+      }
+    ],
+    "phase3": [
+      {
+        "key": "lr3",
+        "name": "Logistic Regression",
+        "accuracy": 0.7831,
+        "precision": 0.5443,
+        "recall": 0.0018,
+        "f1": 0.0036,
+        "auc": 0.6595
+      },
+      {
+        "key": "rf3",
+        "name": "Random Forest \u00b7 tuned",
+        "accuracy": 0.5372,
+        "precision": 0.277,
+        "recall": 0.704,
+        "f1": 0.3976,
+        "auc": 0.6397
+      }
+    ],
+    "clustering": {
+      "phase2Silhouette": 0.357,
+      "phase3Silhouette": 0.297,
+      "clusters": 4,
+      "phase3Sample": 187713
+    }
+  }
+}
