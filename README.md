@@ -1,179 +1,259 @@
+# Flight Delay Intelligence
+
+**Big data analytics, machine learning, and an interactive aviation research dashboard**
+
+University at Buffalo · CSE 587 Data Intensive Computing · 2026 · Version 8
+
+![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white) ![Apache Spark](https://img.shields.io/badge/Apache_Spark-E25A1C?logo=apachespark&logoColor=white) ![Databricks](https://img.shields.io/badge/Databricks-FF3621?logo=databricks&logoColor=white) ![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black) ![HTML5](https://img.shields.io/badge/HTML5-E34F26?logo=html5&logoColor=white) ![CSS3](https://img.shields.io/badge/CSS3-1572B6?logo=css3&logoColor=white)
+
+![Flight Delay Intelligence homepage](docs/screenshots/index.png)
+
+## Overview
+
+Flight delays affect passengers, airline operations, and airport efficiency. Our team investigated when and where delays occur, evaluated machine learning approaches to predicting delays, and scaled the analysis using distributed computing. The result is a six-page interactive research website that makes the findings accessible without requiring visitors to install Python, run Spark, or connect to a database.
+
+Our academic project, *Understanding and Predicting Flight Delays: Causes, Mitigation, and a Comparative Look at US Air Travel (2023–2026)*, uses historical US Bureau of Transportation Statistics (BTS) flight data covering July 2023 through June 2026.
+
+**Live demo:** GitHub Pages deployment is planned. Once enabled and tested, the website will be available at the repository's Pages URL.
+
+## Project at a glance
+
+| Measure | Count |
+|---|---:|
+| Original Phase 1 flight records | 21,076,403 |
+| Phase 3 Bronze records | 19,076,201 |
+| Phase 3 Silver records | 19,076,194 |
+| Phase 3 Gold modeling records | 18,729,374 |
+| Airport summaries | 363 |
+| Highest-volume historical routes in the Explore export | 4,000 |
+| Routes supported by the separate V2 prediction model | 6,558 |
+| Precomputed V2 classifications | 550,872 |
+
+These counts describe different datasets and eligibility rules; they are not interchangeable. The raw flight-level dataset is not bundled with the website.
+
+## What the website does
+
+| Page | Features |
+|---|---|
+| [Home](index.html) | Research overview, dataset statistics, departure-delay trends, and project phases |
+| [Explore Data](explore.html) | Hourly and airline comparisons, filtering and sorting, airport statistics, geographic US map, route explorer, and weekly heatmap |
+| [Predict Delay](predict.html) | Select an origin, destination, and date to retrieve a genuine precomputed MLlib arrival-delay classification for a supported route |
+| [Our Approach](methodology.html) | Three research phases, original research figures, and recorded Databricks notebook results |
+| [Models](models.html) | Interactive model comparison, evaluation metrics, SHAP explanation, clustering, and threshold trade-offs |
+| [US vs Japan](japan.html) | Literature-based discussion of punctuality, operational practices, and rail alternatives |
+
+The Version 8 release stabilizes map alignment during selection and zooming and removes redundant airport search controls. The original dropdowns and research results remain intact.
+
+## Screenshots
+
+### Explore historical flight delays
+
+![Departure delay charts and airline comparison](docs/screenshots/explore.png)
+
+![Interactive airport map and route statistics](docs/screenshots/map.png)
+
+### Predict significant arrival delays
+
+![Route and date prediction example](docs/screenshots/predict.png)
+
+<details>
+<summary>View the research methodology, models, and US–Japan pages</summary>
+
+### Our Approach
+
+![Research phases](docs/screenshots/methodology.png)
+
+### Models
+
+![Machine learning model lab](docs/screenshots/models.png)
+
+### US vs Japan
+
+![Comparative aviation research](docs/screenshots/japan.png)
+
+</details>
+
+## Technology stack
+
+| Technology | Purpose |
+|---|---|
+| Python, Pandas | Data preparation, cleaning, and exploratory analysis |
+| scikit-learn, XGBoost, SHAP | Traditional ML experiments, model evaluation, and explainability |
+| Databricks, PySpark, Apache Spark | Distributed data processing and large-scale analysis |
+| Delta Lake, Spark SQL | Managed analytical tables and data aggregation |
+| Spark MLlib | Distributed classification and clustering, including the route/date predictor |
+| HTML5, CSS3, JavaScript, SVG | Responsive interface, charts, geographic map, and browser-side prediction lookup |
+| JSON, JavaScript data assets | Transfer verified aggregates and model outputs into the static website |
+| FastAPI | Optional reference inference service; not required by the current website |
+| Playwright, Chromium | Browser automation and regression checks |
+
+The website uses no frontend framework, npm build, or mandatory external charting library. Optional online map coordinate enrichment is separate from the offline research data.
+
+## Research methodology
+
+### Phase 1 — Explore and understand
+
+We processed historical BTS records in chunks using Python and Pandas, cleaned the data, engineered time-related features, and studied delay distributions, airport differences, airlines, and departure times. Class imbalance and the long tail of severe delays informed the subsequent modeling experiments.
+
+### Phase 2 — Build and predict
+
+On a sample of approximately 300,000 flights, we compared Logistic Regression, Random Forest, and XGBoost classifiers. Ridge Regression explored delay duration, K-Means examined operational groupings, and SHAP helped explain XGBoost feature contributions. A hypothetical threshold-cost analysis illustrated the trade-off between missed delays and false alerts; it did not measure realized airline savings.
+
+### Phase 3 — Scale with Databricks
+
+We used PySpark, Delta Lake, and Spark MLlib to process millions of records and evaluate distributed models. The intended Medallion architecture has three layers:
+
+| Layer | Databricks table (under `workspace.default`) | Purpose |
+|---|---|---|
+| Bronze | `dic_phase3_bronze` | Preserve the imported dataset, 19,076,201 rows |
+| Silver | `dic_phase3_silver` | Clean and standardize records, 19,076,194 rows |
+| Gold | `dic_phase3_gold_features` | Prepare eligible model features and labels, 18,729,374 rows |
+
+Gold also contains separate carrier and departure-hour summaries. In the recorded notebook executions, Bronze and Silver independently read the imported source, while Gold reads Silver. The conceptual Medallion flow therefore describes the architecture rather than claiming every recorded notebook was executed as a strictly sequential pipeline.
+
+## Architecture and database integration
+
+```mermaid
+flowchart TD
+    A[BTS historical flight data] --> B[Phase 1: Python and Pandas]
+    B --> C[Phase 2: Traditional ML research]
+    B --> D[Phase 3: Imported data in Databricks]
+    D --> E[Bronze Delta table]
+    D --> F[Silver Delta table]
+    F --> G[Gold model features and summaries]
+    F --> H[Airport, route and heatmap exports]
+    G --> I[Phase 3 MLlib experiments]
+    G --> J[Separate V2 route/date MLlib model]
+    G --> K[Carrier and hourly exports]
+    J --> L[Precomputed classifications]
+    H --> M[Static JavaScript and JSON assets]
+    K --> M
+    L --> M
+    M --> N[Six-page browser dashboard]
+```
+
+**There is no live database connection in the deployed website.** Databricks performs the analytical and ML work, and the browser consumes exported aggregates and precomputed classifications. This keeps the dashboard fast, portable, and suitable for static hosting without exposing database credentials.
+
+- Silver aggregate export: [`scripts/export_databricks_aggregates.py`](scripts/export_databricks_aggregates.py).
+- Verified research summaries: [`assets/data/research.json`](assets/data/research.json) and [`assets/data/extra-data.json`](assets/data/extra-data.json).
+- V2 model export and packing: [`research/exports/`](research/exports/) and [`scripts/pack_mllib_export.py`](scripts/pack_mllib_export.py).
+- Optional service: [`service/main.py`](service/main.py) and [`ROUTE_DATE_MODEL_SETUP.md`](ROUTE_DATE_MODEL_SETUP.md). A live API would require separate deployment, model artifacts, and a matching Spark environment.
+
+## Machine learning results
+
+Recorded test metrics from the project research and V2 export:
+
+| Experiment | Classifier | Precision | Recall | F1 | ROC AUC |
+|---|---|---:|---:|---:|---:|
+| Phase 2 | Logistic Regression | 32.5% | 65.5% | 0.434 | 0.670 |
+| Phase 2 | Random Forest | 34.6% | 61.9% | 0.444 | 0.684 |
+| Phase 2 | XGBoost | 34.7% | 62.7% | 0.447 | 0.687 |
+| Phase 3 | Logistic Regression | 54.43% | 0.18% | 0.0036 | 0.6595 |
+| Phase 3 | Tuned Random Forest | 27.7% | 70.4% | 0.3976 | 0.6397 |
+| V2 website predictor | Spark Logistic Regression | 25.73% | 74.49% | 0.3825 | 0.5914 |
+
+Precision measures the share of positive predictions that are actual delays; recall measures the share of actual delays detected. The tuned Phase 3 Random Forest uses a threshold of 0.20; the separate V2 model uses 0.21. The lower precision means many delay alerts are false positives. These experiments used different datasets, feature sets and evaluation setups, so the results are not a controlled head-to-head comparison.
+
+### How the prediction feature works
+
+1. The visitor selects the origin airport, destination airport, and flight date.
+2. JavaScript converts the date into its month and ISO weekday and checks route support.
+3. The browser retrieves a precomputed binary classification from `assets/js/route-date-v2.js`.
+4. The interface displays the model's predicted delay class or an unavailable state for unsupported routes.
+
+The 550,872 classifications cover 6,558 training-supported routes × 12 months × 7 weekdays. They were generated by the separate V2 MLlib model, not by the Phase 3 Random Forest. The browser does not train or execute Spark on each click. Dates with the same month and weekday for a given route return the same classification.
+
+## Run locally
+
+Prerequisites: Git, a modern browser, and optionally Python 3 for the local server.
+
+```bash
+git clone https://github.com/Hendrickson18/flight-delay-intelligence.git
+cd flight-delay-intelligence
+python -m http.server 8000
+```
+
+Open [http://localhost:8000](http://localhost:8000). Alternatively, open `index.html` directly from the downloaded folder. No npm installation, API keys, or Databricks account is required for the existing website. Access to the repository is required while it is private.
+
+For static hosting, publish the repository root, with `index.html` as the entry point. GitHub Pages, Vercel, or Netlify can serve the frontend; the optional Python service requires separate hosting.
+
+## Project structure
+
+```text
+flight-delay-intelligence/
+├── index.html                  # Home
+├── explore.html                # Interactive data analysis
+├── predict.html                # Route/date prediction
+├── methodology.html            # Research phases
+├── models.html                 # Model comparisons
+├── japan.html                  # Comparative research
+├── assets/
+│   ├── css/                    # Shared styling
+│   ├── js/                     # UI, map, data and model lookup
+│   ├── data/                   # JSON research exports
+│   └── img/                    # Map, imagery and research figures
+├── research/                   # Reports, notebooks and model export
+├── scripts/                    # Data export and packing tools
+├── service/                    # Optional Python/Spark inference API
+├── tests/                      # Data and browser checks
+├── docs/screenshots/           # Website previews
+├── CHANGELOG.md                # Development history
+└── README.md
+```
+
+## Testing
+
+Run the data validation checks from the project root:
+
+```bash
+python tests/verify_research.py
+python tests/test_airport_labels.py
+```
+
+Browser tests additionally require Playwright and Chromium:
+
+```bash
+python -m pip install playwright
+python -m playwright install chromium
+python tests/smoke.py
+python tests/test_offline_model.py
+python tests/test_map_alignment.py
+```
+
+Some included scripts explicitly reference `/usr/bin/chromium`, the Linux test environment used during development. On Windows or other environments, adjust the executable path in a local test copy or configure Playwright to use its installed Chromium. The website itself does not require these test dependencies.
+
+## Limitations and future scope
+
+- Explore Data primarily measures **departure delays** of at least 15 minutes (`DEP_DEL15`); the predictor targets **arrival delays** of at least 15 minutes (`ARR_DEL15`).
+- The V2 model is experimental, uncalibrated, and not a real-time flight forecast. It does not use flight numbers, specific airlines, exact scheduled times, real-time weather, or live flight status.
+- Missing route support is not evidence that a nonstop service does not exist. The Explore export is truncated to 4,000 historical routes and differs from V2 training coverage.
+- All 363 airport summaries are selectable, but the contiguous-US map does not guarantee verified coordinates for every airport.
+- The Japan page is a literature-based discussion, not a matched international experiment.
+- Future work could incorporate additional pre-departure features, better calibration and temporal evaluation, broader verified geocoding, and separately hosted live inference.
+
+## Research evidence and sources
+
+- [US Bureau of Transportation Statistics — Airline On-Time Performance](https://www.transtats.bts.gov/DL_SelectFields.aspx?gnoyr_VQ=FGJ&QO_fu146_anzr=b0-gvzr)
+- [Research evidence and figure provenance](research/EVIDENCE_MANIFEST.md)
+- [Phase 1 research report](research/phase1-report.pdf)
+- [Phase 2 research figures](research/phase2-figures.pdf)
+- [Phase 3 notebook exports and V2 training reference](research/notebooks/)
+- [Version history](CHANGELOG.md)
+
+The recorded research outputs are preserved for traceability. Reproducing the entire Databricks pipeline requires the original source data and a configured workspace. The included V2 training reference should not be mistaken for an independently verified executed training notebook.
+
 ## Project Contributors
 
-This project was developed collaboratively by graduate students
-at the University at Buffalo as part of the Data Intensive
-Computing (DIC) course.
+This project was developed collaboratively by graduate students at the University at Buffalo as part of the CSE 587 Data Intensive Computing course.
 
 | Name | GitHub Profile |
-|------|----------------|
+|---|---|
 | Chinmay Sadanand Jambhale | [@Hendrickson18](https://github.com/Hendrickson18) |
 | Aashima Kathuria | [@kathuria07](https://github.com/kathuria07) |
 | Kiana Williams | [@sudokw](https://github.com/sudokw) |
 
-All three team members receive equal credit for the
-research, development, and completion of this project.
+All three team members receive equal credit for the research, development, and completion of this project.
 
-> **Version 8 (current):** Fixed the map alignment and viewport jump when selecting airports, changing routes, and using zoom. Explore Data and Predict Delay now retain only the original airport dropdowns. The map supports panning in both directions at higher zoom levels. All research data, model outputs, and existing page features are preserved.
+## Publication and licensing
 
-> **Version 7 upgrade:** The approved usability and research-presentation changes are implemented. See [`V7_UPGRADE_SUMMARY.md`](V7_UPGRADE_SUMMARY.md). This build retains all V6 research outputs and V2 MLlib classifications. The map supports online coordinate enrichment; the optional local geodata-builder enables a fully offline extended airport map without inventing coordinates.
-
-> **Version 6 usability update:** All 363 Silver-dataset airport codes now display a city/service-area name (e.g. `ECP · Panama City, FL`) in the Predict Delay dropdowns and Explore Data airport/route pickers. The ML results and all six website pages remain unchanged. See `research/AIRPORT_LABELS.md` for details.
-
-# Flight Delay Intelligence · ZIP 2 Research Upgrade
-
-**Complete six-page research website**, based on the University at Buffalo CSE 587 project **Understanding and Predicting Flight Delays: Causes, Mitigation, and a Comparative Look at US Air Travel (2023–2026)**.
-
-> Design: minimalist aviation platform with dark blue gradients, cinematic aircraft imagery, cyan accents, interactive panels, accessibility support, and responsive mobile layouts.
-
-## Quick start (no coding experience necessary)
-
-1. Unzip `flight-delay-intelligence.zip`.
-2. Open `index.html` in a modern browser. All six pages and the included flight data work locally without installation or accounts.
-3. To view it through a local web server, from this folder run:
-
-   ```bash
-   python -m http.server 8000
-   ```
-
-   Then visit `http://localhost:8000`.
-
-The site is **static and dependency-free**: plain HTML, CSS, and JavaScript. This lightweight release intentionally avoids an npm/Next.js build, large client-side charting libraries, and a live backend, keeping deployment simple and browser CPU/memory usage low. The earlier proposal was a Next.js stack, but these zero-runtime-dependency pages are easier to run immediately, test offline, and deploy for a showcase. The new route/date predictor UI can call a separate, optional Python/Spark API; no server is required until the model is trained.
-
-## Pages and what is functional
-
-| File | Page | Available interactions |
-| --- | --- | --- |
-| `index.html` | Home | Hero, real metrics, departure-delay charts, interactive research phases, links |
-| `explore.html` | Explore Data | Verified hourly chart, 15-airline comparison, real airline filter, sort by rate or volume, advanced-filter explanation, geographic contiguous-US map, searchable real airport statistics and route summaries, 28-cell, four-period grouped weekly heatmap |
-| `predict.html` | Predict Delay | Origin + destination + date, 10 verified-export route examples, 3 missing-export examples, Spark service status and no-fake-prediction state |
-| `methodology.html` | Our Approach | Phase 1–3 expandable research timeline, six original report figures, downloadable Phase 3 executed notebooks and recorded verification outputs |
-| `models.html` | Models | Phase tabs, classifier selection, comparative charts, metrics, original Phase 2 ROC/cost/duration figures, clustering and explainability |
-| `japan.html` | US vs Japan | Thematic research comparisons, operational ideas, linked primary/external sources |
-
-## Data accuracy
-
-The website directly embeds **24 verified departure-hour rows** and **15 verified airline summary rows** from the `03_gold_layer.ipynb` notebook. These Gold summaries measure **departure delays** using `DEP_DEL15` (15 or more minutes). The Phase 3 ML label measures **arrival delays** using `ARR_DEL15`. The site keeps those two distinct:
-
-- Original Phase 1 source: **21,076,403 flights**.
-- Phase 3 Bronze table: **19,076,201 rows**.
-- Phase 3 Silver table: **19,076,194 rows**.
-- Phase 3 Gold model features: **18,729,374 rows**, including **4,065,260 significant arrival delays**.
-- Gold airline and hourly departure summaries: **18,779,894 eligible departures**, including **4,050,075 significant departure delays**.
-- Phase 3 tuned Random Forest: **recall 70.4%**, **precision 27.7%**, **F1 0.3976**, **ROC AUC 0.6397**, **threshold 0.20**.
-
-These totals are drawn from different eligibility rules. **Do not divide one table's counts by another table's denominator.** In particular, the Gold modeling record count is not the Random Forest training sample count. The model was trained on a smaller sample of its training portion, and evaluated on its test partition.
-
-Primary source: [US BTS Airline On-Time Performance](https://www.transtats.bts.gov/DL_SelectFields.aspx?gnoyr_VQ=FGJ&QO_fu146_anzr=b0-gvzr).
-
-## Verified Databricks airport / route / heatmap export now integrated
-
-The optional export has been supplied as `website_exports.zip` and verified against the existing flight totals. The site now ships with **363 origin-airport summaries**, **4,000 highest-volume origin-to-destination routes**, and **168 day-of-week × hour summary cells** (displayed as all 168 original hourly heatmap cells). These are drawn from `workspace.default.dic_phase3_silver`, not from live APIs.
-
-- Origin-airport details show eligible and delayed **departures**, plus a separately labeled **arrival-delay rate among flights originating at that airport** (not flights arriving at the airport).
-- Airport rankings sort by volume or departure-delay rate, limited to airports with **10,000+ eligible departures** so the largest rates are not dominated by tiny samples. All 363 airports can be selected from the dropdown; the contiguous-USA outline is geographically accurate, and 12 reference airport codes use coordinate pairs already present in ZIP 2. The other airports are not plotted without verified geocoding. The map does not include Alaska or Hawaii, but their airport records remain searchable.
-- Route metrics apply to **departure delays**, and cover the exported **top 4,000 routes by flight volume** among routes with at least 50 flights. Missing routes are labeled *not included in export*, never zero delays. Map flight paths are not real flight tracks.
-- Heatmap displays all 168 day-hour groups, with rates based on the exact eligible and delayed departure counts, accessible keyboard focus, a visual legend, and precise hover values.
-- `assets/js/extra-data.js` is loaded **only on the Explore Data page**, and `assets/data/extra-data.json` is a human-readable equivalent. Both are aggregate-only files; they contain no individual flight records.
-
-**Still not available:** combined year × airline × origin × weekday filtering, airport geographic markers for the remaining non-geocoded airports, live flight status, and a deployed prediction model. These require additional grouped datasets / coordinates / authenticated model serving; the application does not invent results. Selecting an airline filters the airline summary only and does not incorrectly modify unrelated hourly or airport aggregations.
-
-To regenerate the export in future, run `scripts/export_databricks_aggregates.py` with authorized Databricks access, replace the two extra-data assets, verify totals, and redeploy.
-
-## What's new in this upgrade
-
-This package is based **directly on `flight-delay-intelligence-updated.zip` (ZIP 2)**. All six routes, real airline/airport/route export data, and the no-fake-prediction behavior remain.
-
-- **Our Approach / Phase 1:** Four pixel-preserving original plots from `research/phase1-report.pdf` (figures 2, 4, 7, 10).
-- **Our Approach / Phase 2:** Original SHAP and K-Means plot figures (figures 10 and 2 of `research/phase2-figures.pdf`). Classifier comparison charts are intentionally **not** duplicated here.
-- **Our Approach / Phase 3:** Verified Bronze/Silver/Gold row counts and precisely transcribed outputs from included `.ipynb` notebook exports. MLlib remains a separate modeling stage.
-- **Models:** Three original Phase 2 figures (ROC curves, cost threshold scenario and actual-versus-predicted delay minutes) alongside verified comparison metrics. SHAP has a link to the figure in Methodology.
-- **Explore Data:** Actual contiguous-US outline and state borders (not schematic), twelve known reference airport pins, 363 searchable airport summaries, and the **grouped 28-cell** Silver day-hour heatmap. Other airport pins are not fabricated.
-- **Speed:** The large Silver data script is excluded from the five pages that do not use it. Full-resolution research images load only upon request.
-
-All figure IDs, source page numbers and original file names are documented in [`research/EVIDENCE_MANIFEST.md`](research/EVIDENCE_MANIFEST.md). The original reports and executed notebooks have been included for validation; review them before posting to a public GitHub repository.
-
-## Route-and-date MLlib model (Version 5; genuine precomputed V2 outputs)
-
-The Predict Delay page now asks for **Origin + Destination + Flight Date**. Airline and scheduled times were removed by design. It does not reuse the existing Phase 3 Random Forest; that model requires features the simplified form no longer supplies. **The V2 model has already been trained in Databricks; the Predict page now uses the exported MLlib binary classifications without an API.**
-
-- Databricks notebook: `research/notebooks/05_route_date_mllib.ipynb`.
-- Training source copy: `research/notebooks/route_date_train_source.py`.
-- Inference API: `service/main.py` (FastAPI + a matching Spark runtime).
-- Public API base setting: `assets/js/config.js` (only a URL; never put credentials in frontend code).
-- Detailed instructions: [`ROUTE_DATE_MODEL_SETUP.md`](ROUTE_DATE_MODEL_SETUP.md).
-
-The notebook reads the 18,729,374-row **Gold** table and trains a dedicated Spark MLlib Logistic Regression on origin, destination, month, day-of-week, weekend status and route distance. Route distance is derived from observed route records in training rather than entered by the visitor. A chronological split reserves Jan–Mar 2026 for validation and Apr–Jun 2026 for final test. It chooses a threshold on validation and reports independent precision, recall, F1, accuracy, and ROC AUC on the untouched test data.
-
-**Why Logistic Regression instead of the older Random Forest?** This is a new task with a different, sparse feature space; Logistic Regression is fast, inspectable, and a sensible baseline for the 18M-row Gold table. It is an actual Spark MLlib algorithm, but must be evaluated before concluding its classifications are useful. The original Phase 3 Random Forest metrics are **not** the new model's metrics.
-
-**The 10 sample route pairs** are present in the exported top-4,000 historical *departure* routes. Their inclusion does not guarantee new model support until verified against the training data. **The 3 missing-export examples** are absent from that truncated export, which does not prove nonstop flights never existed. The API checks route coverage from full model-training data and returns an unavailable state when unsupported; it never guesses a direct-flight status.
-
-The service returns only a classification, not a fabricated or uncalibrated risk percentage. No model means HTTP 503 and no prediction shown. A calibrated risk percentage would require a separate calibration/evaluation step.
-
-## Technical notes: performance and accessibility
-
-- No framework/hydration or external CDN required to view the site; **zero runtime packages**.
-- Every page loads only compact Gold summaries. The ~292 KB Silver aggregate JS is requested only by Explore Data. That page indexes airport/route/hour records in **O(A + R + H)** time and memory, supports **O(1)** airport and route lookups, and aggregates the weekly heatmap in **O(H)** and renders 28 grouped cells. Sorting airport rankings costs **O(A log A)**. Hourly and airline charts operate on 24 and 15 rows, respectively. No flight-level data is loaded into the browser.
-- Original report charts are pixel-preserving extractions, displayed initially as compressed, lazy-loading WebP thumbnails. A full-resolution PNG is loaded only after the visitor opens the image viewer. The hero aircraft uses a small local WebP from the approved design illustration.
-- Semantic landmarks, keyboard-operable controls, informative tooltips, visible focus, meaningful `aria-expanded` / `aria-selected`, and reduced-motion support.
-- Content and numeric results remain available without calling external APIs.
-- The static website stores no personal information. If an API URL is configured, origin, destination and date are sent to that configured prediction service on submission; without it, no data is sent.
-
-## Files
-
-```
-index.html                 Homepage
-explore.html               Interactive data dashboard
-predict.html               Predictor interface and metrics
-methodology.html           Research timeline
-models.html                Interactive model lab
-japan.html                 US vs Japan research
-assets/css/styles.css      Shared design system and responsive layout
-assets/js/app.js           Shared components and page interactions
-assets/js/data.js          Compact verified notebook summaries
-assets/js/extra-data.js    Verified Databricks aggregate export (363 airports, 4,000 routes, 168 heatmap cells)
-assets/data/research.json  Validated Gold research data
-assets/data/extra-data.json Human-readable Silver aggregate export
-assets/img/                Aircraft WebP, favicon, accurate geographic map SVG, report figure thumbnails and originals
-research/                   Phase 1/2 source PDFs, original executed Phase 3 notebooks, provenance manifest
-scripts/                   Databricks aggregate exporter
-CODING_HANDOFF.md          Engineering handoff for Codex or another code assistant
-tests/                     Smoke tests and visual previews
-vercel.json                Static hosting headers
-```
-
-## Deployment
-
-- **Vercel:** Import the folder as a static project (framework preset **Other** and no build command), or connect it to a GitHub repository. `index.html` is the homepage and the other pages use `.html` links.
-- **Netlify / GitHub Pages:** Publish the folder contents directly. No environment variables are needed for the website-only showcase.
-- **Custom host:** Serve the folder via HTTPS and default `/` to `index.html`.
-
-## Validation
-
-Browser smoke tests use Playwright and Chromium (only needed for testing, not for visitors):
-
-```bash
-python tests/smoke.py
-```
-
-The test suite checks all six pages, interactive charts, filtering, form validation, responsive mobile overflow, and navigation. It generates `.png` previews in `tests/`.
-
-## Project team
-
-Aashima Kathuria · Chinmay Jambhale · Kiana Williams  
-University at Buffalo · CSE 587 Data Intensive Computing · 2026
-
-This is a research showcase. The Japanese source discussion is **external literature**, not an experimentally matched national comparison. Operational recommendations are hypotheses for future investigation, not experimentally proven improvements.
-
-
-## Version 5 — precomputed, genuine MLlib V2 classifications
-
-The V2 Spark Logistic Regression pipeline was trained by the project team in Databricks on the Phase 3 Gold table. Test metrics: ROC AUC 0.591353; precision 0.257305; recall 0.744881; accuracy 0.460117; F1 0.382487; selected threshold 0.21. Scores are **not calibrated** and the website shows no probability. V2 is a new, separate experiment; it must not be confused with the original Phase 3 RF model.
-
-The **Predict Delay** page now includes 550,872 authentic binary classifications for 6,558 training-supported routes across 12 months × 7 ISO weekdays. These are precomputed outputs, **not** a Spark model executed per click. It performs a constant-time lookup in `assets/js/route-date-v2.js`. Supported routes are based on the new V2 training data; absence only means unsupported by this model, not that direct flights never exist.
-
-To audit or regenerate this packed browser asset, use `scripts/pack_mllib_export.py` and `research/exports/route-date-v2-databricks-export.json.gz`, the exact compressed Databricks export supplied by the user. Stored source compressed-archive SHA256: `c87a713b0b3a8523906862c3759ce088a2658af21c3ec3d8d12ca50b6b6b2aa8`. The full 6 MB original export is included for provenance, but is **not downloaded by the browser**.
-
-The model depends only on the selected origin, destination, month and weekday (with a distance median based on training routes): any two dates with the same month and weekday produce identical classifications. It does not include the flight's year, actual flight day-of-month, airline, departure time, real-time weather, flight number, or flight status. Use it as experimental research evidence, **not** for operational flight decisions.
-
-The existing `service/` reference API is retained as an optional future integration; no service or internet connection is needed to use the current precomputed website. To run, double-click `index.html` or serve the extracted project via `python -m http.server 8000`.
+Academic research showcase. No open-source license has been selected. Third-party data, imagery, and research materials remain subject to their respective terms. Public redistribution of the bundled research materials requires appropriate permissions.
