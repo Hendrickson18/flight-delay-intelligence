@@ -2,7 +2,7 @@
 
 **Big data analytics, machine learning, and an interactive aviation research dashboard**
 
-University at Buffalo · CSE 587 Data Intensive Computing · 2026 · Version v9.0.0
+University at Buffalo · CSE 587 Data Intensive Computing · 2026 · Version 9 (v9.0.0)
 
 ![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white) ![Apache Spark](https://img.shields.io/badge/Apache_Spark-E25A1C?logo=apachespark&logoColor=white) ![Databricks](https://img.shields.io/badge/Databricks-FF3621?logo=databricks&logoColor=white) ![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black) ![HTML5](https://img.shields.io/badge/HTML5-E34F26?logo=html5&logoColor=white) ![CSS3](https://img.shields.io/badge/CSS3-1572B6?logo=css3&logoColor=white)
 
@@ -14,7 +14,9 @@ Flight delays affect passengers, airline operations, and airport efficiency. Our
 
 Our academic project, *Understanding and Predicting Flight Delays: Causes, Mitigation, and a Comparative Look at US Air Travel (2023–2026)*, uses historical US Bureau of Transportation Statistics (BTS) flight data covering July 2023 through June 2026.
 
-**Live demo:** GitHub Pages deployment is planned. Once enabled and tested, the website will be available at the repository's Pages URL.
+**Live demo:** [Flight Delay Intelligence](https://hendrickson18.github.io/flight-delay-intelligence/) — hosted on GitHub Pages.
+
+**Try the predictor:** [Advanced Flight Delay Prediction](https://hendrickson18.github.io/flight-delay-intelligence/predict.html) · [Source code](https://github.com/Hendrickson18/flight-delay-intelligence)
 
 ## Project at a glance
 
@@ -28,6 +30,12 @@ Our academic project, *Understanding and Predicting Flight Delays: Causes, Mitig
 | Highest-volume historical routes in the Explore export | 4,000 |
 | Routes supported by the separate V2 prediction model | 6,558 |
 | Precomputed V2 classifications | 550,872 |
+| Advanced Random Forest supported directional airline-route combinations | 15,916 |
+| Operating airlines supported by the advanced model | 15 |
+| Advanced Random Forest decision trees | 10 |
+| Encoded features in the advanced model | 771 |
+| Spark reference cases included in the advanced export | 160 |
+| Historical flight examples in advanced mode | 10 |
 
 These counts describe different datasets and eligibility rules; they are not interchangeable. The raw flight-level dataset is not bundled with the website.
 
@@ -37,12 +45,12 @@ These counts describe different datasets and eligibility rules; they are not int
 |---|---|
 | [Home](index.html) | Research overview, dataset statistics, departure-delay trends, and project phases |
 | [Explore Data](explore.html) | Hourly and airline comparisons, filtering and sorting, airport statistics, geographic US map, route explorer, and weekly heatmap |
-| [Predict Delay](predict.html) | Select an origin, destination, and date to retrieve a genuine precomputed MLlib arrival-delay classification for a supported route |
+| [Predict Delay](predict.html) | Enter origin, destination, operating airline, flight date, scheduled departure and scheduled arrival to execute the trained Phase 3 Random Forest in the browser; a separate V2 route-and-date lookup remains available |
 | [Our Approach](methodology.html) | Three research phases, original research figures, and recorded Databricks notebook results |
 | [Models](models.html) | Interactive model comparison, evaluation metrics, SHAP explanation, clustering, and threshold trade-offs |
 | [US vs Japan](japan.html) | Literature-based discussion of punctuality, operational practices, and rail alternatives |
 
-The Version 8 release stabilizes map alignment during selection and zooming and removes redundant airport search controls. The original dropdowns and research results remain intact.
+Version 9 restores the six-input flight prediction form and connects it to the original trained Phase 3 Random Forest exported from Databricks. Ten historical flight examples populate all six fields. The original V2 predictor remains available as a separate action. Version 8 map alignment fixes, single airport dropdowns and research results are preserved.
 
 ## Screenshots
 
@@ -54,7 +62,9 @@ The Version 8 release stabilizes map alignment during selection and zooming and 
 
 ### Predict significant arrival delays
 
-![Route and date prediction example](docs/screenshots/predict.png)
+The current V9 predictor uses six inputs and executes the trained Random Forest in the browser. The archived screenshot below shows the earlier V8 route-and-date interface, which is retained as a separate prediction mode in V9.
+
+![Version 8 route and date prediction example](docs/screenshots/predict.png)
 
 <details>
 <summary>View the research methodology, models, and US–Japan pages</summary>
@@ -81,9 +91,9 @@ The Version 8 release stabilizes map alignment during selection and zooming and 
 | scikit-learn, XGBoost, SHAP | Traditional ML experiments, model evaluation, and explainability |
 | Databricks, PySpark, Apache Spark | Distributed data processing and large-scale analysis |
 | Delta Lake, Spark SQL | Managed analytical tables and data aggregation |
-| Spark MLlib | Distributed classification and clustering, including the route/date predictor |
-| HTML5, CSS3, JavaScript, SVG | Responsive interface, charts, geographic map, and browser-side prediction lookup |
-| JSON, JavaScript data assets | Transfer verified aggregates and model outputs into the static website |
+| Spark MLlib | Distributed classification and clustering, including the trained Phase 3 Random Forest and the separate V2 Logistic Regression model |
+| HTML5, CSS3, JavaScript, SVG | Responsive interface, charts, geographic map, browser-side Random Forest inference and V2 prediction lookup |
+| JSON, JavaScript data assets | Transfer research aggregates, precomputed V2 classifications, fitted feature mappings and Random Forest decision trees into the static website |
 | FastAPI | Optional reference inference service; not required by the current website |
 | Playwright, Chromium | Browser automation and regression checks |
 
@@ -123,6 +133,11 @@ flowchart TD
     F --> G[Gold model features and summaries]
     F --> H[Airport, route and heatmap exports]
     G --> I[Phase 3 MLlib experiments]
+    I --> O[Saved Random Forest and fitted preprocessing]
+    O --> P[One-time model export and Spark parity checks]
+    G --> P
+    P --> Q[Exported trees, feature mappings and route support]
+    Q --> M
     G --> J[Separate V2 route/date MLlib model]
     G --> K[Carrier and hourly exports]
     J --> L[Precomputed classifications]
@@ -132,16 +147,19 @@ flowchart TD
     M --> N[Six-page browser dashboard]
 ```
 
-**There is no live database connection in the deployed website.** Databricks performs the analytical and ML work, and the browser consumes exported aggregates and precomputed classifications. This keeps the dashboard fast, portable, and suitable for static hosting without exposing database credentials.
+**There is no live database connection in the deployed website.** Databricks performs the large-scale analytical work, model training and one-time exports. The browser consumes exported aggregates, executes the fitted Phase 3 Random Forest in JavaScript, and retrieves precomputed classifications when V2 mode is selected. The website does not require an active Databricks cluster, a Python inference server or database credentials.
+
+For V9, the saved `random_forest_improved` model and `rf_preprocessing_improved` pipeline were exported together with historical carrier-route support and modal distances derived from the Gold modeling data. The export includes 160 Spark reference cases used to verify the browser feature vectors and scores before enabling advanced inference.
 
 - Silver aggregate export: [`scripts/export_databricks_aggregates.py`](scripts/export_databricks_aggregates.py).
 - Verified research summaries: [`assets/data/research.json`](assets/data/research.json) and [`assets/data/extra-data.json`](assets/data/extra-data.json).
+- Advanced model export: [`research/notebooks/export_advanced_rf.py`](research/notebooks/export_advanced_rf.py), [`assets/js/advanced-rf-data.js`](assets/js/advanced-rf-data.js) and [`assets/js/advanced-rf.js`](assets/js/advanced-rf.js). See [`V9_ADVANCED_MODEL_SETUP.md`](V9_ADVANCED_MODEL_SETUP.md) for reproduction and verification instructions.
 - V2 model export and packing: [`research/exports/`](research/exports/) and [`scripts/pack_mllib_export.py`](scripts/pack_mllib_export.py).
 - Optional service: [`service/main.py`](service/main.py) and [`ROUTE_DATE_MODEL_SETUP.md`](ROUTE_DATE_MODEL_SETUP.md). A live API would require separate deployment, model artifacts, and a matching Spark environment.
 
 ## Machine learning results
 
-Recorded test metrics from the project research and V2 export:
+Recorded test metrics from the original research and the separate V2 export. The tuned Phase 3 Random Forest is the advanced V9 website predictor:
 
 | Experiment | Classifier | Precision | Recall | F1 | ROC AUC |
 |---|---|---:|---:|---:|---:|
@@ -156,12 +174,33 @@ Precision measures the share of positive predictions that are actual delays; rec
 
 ### How the prediction feature works
 
-1. The visitor selects the origin airport, destination airport, and flight date.
-2. JavaScript converts the date into its month and ISO weekday and checks route support.
-3. The browser retrieves a precomputed binary classification from `assets/js/route-date-v2.js`.
-4. The interface displays the model's predicted delay class or an unavailable state for unsupported routes.
+#### Advanced mode (Version 9): Phase 3 Random Forest
 
-The 550,872 classifications cover 6,558 training-supported routes × 12 months × 7 weekdays. They were generated by the separate V2 MLlib model, not by the Phase 3 Random Forest. The browser does not train or execute Spark on each click. Dates with the same month and weekday for a given route return the same classification.
+1. Select origin airport, destination airport, operating airline, flight date, scheduled departure and scheduled arrival. The ten historical example buttons automatically fill all six fields.
+2. JavaScript validates the inputs and checks the directional airline-route combination against the exported training support. It retrieves the most common historical distance for that combination.
+3. The date supplies year, month, day of month, ISO weekday and weekend indicator. Departure and arrival are independently converted to minutes since local midnight at their respective airports.
+4. The fitted category mappings and numeric features produce the original 771-element feature vector. The browser traverses all ten trained decision trees and averages their leaf class scores.
+5. A score of 0.20 or above is classified as **DELAYED**; a score below 0.20 is classified as **NOT DELAYED**. The target is arrival delay of at least 15 minutes.
+6. The interface displays the predicted class, uncalibrated score, threshold, historical distance and training observation count. Unsupported combinations return an unavailable result rather than a fabricated prediction.
+
+The browser executes the exported trained model directly; it does not merely look up precomputed six-input predictions. The 160 included Spark reference cases were matched in local numerical verification. This establishes implementation parity on those cases, not new predictive accuracy or calibration.
+
+#### Example predictions
+
+The following historical inputs were used to verify both classification outcomes in the updated interface. Times are local to the respective airports.
+
+| Origin | Destination | Airline | Date | Departure | Arrival | Model score | Predicted class |
+|---|---|---|---|---|---|---:|---|
+| BNA | LAX | AA | 2024-04-04 | 07:30 | 10:05 | 0.1488 | NOT DELAYED |
+| ATL | RDU | DL | 2025-10-02 | 16:32 | 17:51 | 0.2552 | DELAYED |
+
+These are model classifications, not confirmed historical outcomes or calibrated probabilities.
+
+#### Original route-and-date mode (V2)
+
+Select origin, destination and flight date, then choose **Use route-and-date prediction (V2)**. This action ignores airline and scheduled times, converts the date to month and ISO weekday, and retrieves the original precomputed classification from `assets/js/route-date-v2.js`.
+
+The 550,872 classifications cover 6,558 training-supported routes × 12 months × 7 weekdays. They were generated by the separate V2 MLlib Logistic Regression model, not the Phase 3 Random Forest. Dates with the same month and weekday for a given route return the same V2 classification. The two prediction modes are distinct, and neither trains or executes Spark on each click.
 
 ## Run locally
 
@@ -173,9 +212,9 @@ cd flight-delay-intelligence
 python -m http.server 8000
 ```
 
-Open [http://localhost:8000](http://localhost:8000). Alternatively, open `index.html` directly from the downloaded folder. No npm installation, API keys, or Databricks account is required for the existing website. Access to the repository is required while it is private.
+Open [http://localhost:8000](http://localhost:8000). Alternatively, open `index.html` directly from the downloaded folder. No npm installation, API keys, or Databricks account is required to run the website or either prediction mode using the bundled exports.
 
-For static hosting, publish the repository root, with `index.html` as the entry point. GitHub Pages, Vercel, or Netlify can serve the frontend; the optional Python service requires separate hosting.
+The project is hosted on [GitHub Pages](https://hendrickson18.github.io/flight-delay-intelligence/) from the repository root on `main`, with `index.html` as the entry point. Vercel or Netlify can also serve the static frontend; the optional Python service requires separate hosting.
 
 ## Project structure
 
@@ -183,13 +222,16 @@ For static hosting, publish the repository root, with `index.html` as the entry 
 flight-delay-intelligence/
 ├── index.html                  # Home
 ├── explore.html                # Interactive data analysis
-├── predict.html                # Route/date prediction
+├── predict.html                # Six-input prediction and original V2 mode
 ├── methodology.html            # Research phases
 ├── models.html                 # Model comparisons
 ├── japan.html                  # Comparative research
 ├── assets/
 │   ├── css/                    # Shared styling
-│   ├── js/                     # UI, map, data and model lookup
+│   ├── js/                     # UI, map, data and prediction logic
+│   │   ├── advanced-rf.js       # Browser Random Forest inference
+│   │   ├── advanced-rf-data.js  # Exported trained model and mappings
+│   │   └── route-date-v2.js     # Original precomputed classifications
 │   ├── data/                   # JSON research exports
 │   └── img/                    # Map, imagery and research figures
 ├── research/                   # Reports, notebooks and model export
@@ -197,6 +239,7 @@ flight-delay-intelligence/
 ├── service/                    # Optional Python/Spark inference API
 ├── tests/                      # Data and browser checks
 ├── docs/screenshots/           # Website previews
+├── V9_ADVANCED_MODEL_SETUP.md   # Model export and integration guide
 ├── CHANGELOG.md                # Development history
 └── README.md
 ```
@@ -218,15 +261,20 @@ python -m playwright install chromium
 python tests/smoke.py
 python tests/test_offline_model.py
 python tests/test_map_alignment.py
+python tests/test_advanced_form.py
 ```
+
+The advanced export contains 160 Spark reference cases, which matched the browser feature vectors and scores in local verification. Both prediction outcomes were also checked through the V9 interface. The latest comprehensive regression run timed out; the commands above are provided for further local verification rather than a claim that every test passed in the final deployment.
 
 Some included scripts explicitly reference `/usr/bin/chromium`, the Linux test environment used during development. On Windows or other environments, adjust the executable path in a local test copy or configure Playwright to use its installed Chromium. The website itself does not require these test dependencies.
 
 ## Limitations and future scope
 
 - Explore Data primarily measures **departure delays** of at least 15 minutes (`DEP_DEL15`); the predictor targets **arrival delays** of at least 15 minutes (`ARR_DEL15`).
-- The V2 model is experimental, uncalibrated, and not a real-time flight forecast. It does not use flight numbers, specific airlines, exact scheduled times, real-time weather, or live flight status.
-- Missing route support is not evidence that a nonstop service does not exist. The Explore export is truncated to 4,000 historical routes and differs from V2 training coverage.
+- Both prediction modes are experimental and not real-time flight forecasts. Advanced mode uses operating airline and scheduled local times; V2 ignores these inputs. Neither mode uses flight numbers, live weather or live flight status.
+- The advanced score is uncalibrated and should not be interpreted as a percentage probability of delay. Its threshold of 0.20 is a model decision rule, not a guarantee of a flight outcome.
+- Advanced mode estimates distance from historical training records and accepts independent local clock times, including overnight flights. It does not validate actual schedules, time-zone-adjusted duration or arrival-day offsets.
+- Missing route support is not evidence that a nonstop service does not exist. The Explore export is truncated to 4,000 historical routes and differs from both V2 route coverage and the advanced directional airline-route coverage. A supported combination may have few historical observations.
 - All 363 airport summaries are selectable, but the contiguous-US map does not guarantee verified coordinates for every airport.
 - The Japan page is a literature-based discussion, not a matched international experiment.
 - Future work could incorporate additional pre-departure features, better calibration and temporal evaluation, broader verified geocoding, and separately hosted live inference.
@@ -238,6 +286,7 @@ Some included scripts explicitly reference `/usr/bin/chromium`, the Linux test e
 - [Phase 1 research report](research/phase1-report.pdf)
 - [Phase 2 research figures](research/phase2-figures.pdf)
 - [Phase 3 notebook exports and V2 training reference](research/notebooks/)
+- [Advanced Random Forest export and verification guide](V9_ADVANCED_MODEL_SETUP.md)
 - [Version history](CHANGELOG.md)
 
 The recorded research outputs are preserved for traceability. Reproducing the entire Databricks pipeline requires the original source data and a configured workspace. The included V2 training reference should not be mistaken for an independently verified executed training notebook.
