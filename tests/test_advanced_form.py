@@ -3,7 +3,7 @@ The synthetic fixture tests code behavior only; it is not a trained flight model
 """
 import asyncio, json
 from playwright.async_api import async_playwright
-from smoke import inline_page
+from smoke import ADV_DATA, inline_page
 
 async def main():
     async with async_playwright() as p:
@@ -12,6 +12,25 @@ async def main():
             page=await browser.new_page(viewport={'width':width,'height':900})
             errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
             await page.set_content(inline_page('predict'),wait_until='load')
+            assert await page.evaluate('Boolean(FDI_ADVANCED.readyModel())')
+            assert await page.evaluate('FDI_ADVANCED.readyModel().parity.length')==160
+            assert await page.evaluate('Object.keys(FDI_ADVANCED.readyModel().support).length')==15916
+            assert await page.locator('[data-flight-example]').count()==10
+            examples=await page.evaluate('FDI_ADVANCED.readyModel().examples')
+            outcomes=set()
+            for i,r in enumerate(examples):
+                await page.click(f'[data-flight-example="{i}"]')
+                assert [await page.locator('#'+x).input_value() for x in ['f-from','f-to','f-airline','f-date','f-dep','f-arr']]==[r[k] for k in ['origin','destination','airline','date','departure','arrival']]
+                await page.click('#advanced-predict')
+                assert await page.locator('#flight-response').get_attribute('data-status')=='advanced-predicted'
+                expected=await page.evaluate('(r)=>FDI_ADVANCED.predict(FDI_ADVANCED.readyModel(),r)',r)
+                text=await page.locator('#flight-response').inner_text()
+                assert f'{expected["score"]:.4f}' in text
+                assert ('as DELAYED' if expected['delayed'] else 'as NOT DELAYED') in text
+                outcomes.add(expected['delayed'])
+            assert outcomes=={True,False}
+            assert await page.evaluate('document.documentElement.scrollWidth-innerWidth')<=3
+            await page.set_content(inline_page('predict').replace(ADV_DATA,'window.FDI_ADVANCED_RF=null;'),wait_until='load')
             assert await page.locator('#flight-form input, #flight-form select').count()==6
             assert await page.locator('#flight-form select').count()==3
             assert await page.locator('[data-flight-example]').count()==5
@@ -34,8 +53,8 @@ async def main():
             assert outcome==[False,True,True],outcome
             await page.click('[data-flight-example="0"]')
             await page.locator('#flight-form').scroll_into_view_if_needed()
-            if width==1440:await page.screenshot(path='/mnt/data/Flight_Delay_Intelligence_V9_preview.png',full_page=True)
+            # No screenshot output is required for the regression test.
             await page.close()
         await browser.close()
-    print('PASS: desktop/mobile, five exact historical examples, no invented RF output, V2 fallback, validation, synthetic portable scorer')
+    print('PASS: desktop/mobile, 160 reference cases, ten active examples, five fallback examples, V2, validation and synthetic scorer fixture')
 if __name__=='__main__':asyncio.run(main())
