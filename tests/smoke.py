@@ -4,7 +4,7 @@ This environment blocks browser navigation to file:// and localhost, so test pag
 are assembled into about:blank with the same production CSS, data and JS.
 """
 from pathlib import Path
-import asyncio, base64
+import asyncio, base64, re
 from playwright.async_api import async_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -23,6 +23,7 @@ ADV_DATA=(ROOT/'assets/js/advanced-rf-data.js').read_text()
 ADV=(ROOT/'assets/js/advanced-rf.js').read_text()
 def inline_page(name):
     html = (ROOT / f'{name}.html').read_text()
+    html = re.sub(r'(assets/[^"?]+)\?v=[0-9.]+', r'\1', html)
     html = html.replace('<link rel="stylesheet" href="assets/css/styles.css">', f'<style>{CSS}</style>')
     html = html.replace('<script defer src="assets/js/data.js"></script>', '')
     html = html.replace('<script defer src="assets/js/extra-data.js"></script>', '')
