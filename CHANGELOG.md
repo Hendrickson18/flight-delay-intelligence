@@ -1,3 +1,11 @@
+## Version 9 — Advanced six-input prediction (2026-12-03)
+
+- Restored origin, destination, operating airline, date, local departure and arrival time controls with single dropdowns.
+- Integrated the fitted Phase 3 Spark MLlib Random Forest exported from Databricks: 10 trees, 771 features, 0.20 threshold, 15 airlines and 15,916 directional carrier-route combinations.
+- The browser verifies 160 exported Spark reference feature vectors and scores before enabling inference; invalid or missing exports fail closed.
+- Ten historical training-flight examples populate all six fields. The original 550,872 V2 classifications and separate V2 route examples remain unchanged.
+- Research reports, charts, map behavior and source datasets are unchanged. Advanced scores are uncalibrated research estimates, not live flight status.
+
 ## Version 8 — Stable map alignment and single airport selectors (2026-12-02)
 
 - Separated map zoom controls from the geographic canvas to avoid flex and scrolling layout conflicts.
