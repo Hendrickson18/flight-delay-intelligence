@@ -1,18 +1,14 @@
 # Version 9 — Advanced prediction setup
 
-## Implemented
+## Implemented and connected
 
-The six-field form has origin, destination, operating airline, flight date, local scheduled departure and local scheduled arrival. Five actual historical flights from `research/notebooks/phase3-mllib.ipynb` (cell 2 sample modeling rows) fill every field. Ten supported and three unsupported V2 route chips remain separate and clear the additional fields.
-
-## Not yet connected
-
-The submitted ZIP contains the Random Forest training notebook and evaluation results, not the fitted model or its fitted preprocessing pipeline. The primary six-input prediction action validates the form and reports that advanced inference is unavailable. It never substitutes V2 while pretending to use all six inputs. The secondary V2 action gives the original real precomputed route-and-date classifications, which ignore carrier and times.
+The six-input form runs the fitted Phase 3 Random Forest locally in the browser. The export is stored in `assets/js/advanced-rf-data.js` and scored by `assets/js/advanced-rf.js`. It includes 10 trees, 771 features, 15 airlines, 15,916 directional carrier-route combinations, ten historical training-flight examples and 160 Spark reference cases. The browser verifies the reference feature vectors and scores before activating inference. The separate V2 action preserves the original route/date classifications and ignores airline and clock times. A missing or invalid advanced export fails closed.
 
 ## Run locally
 
-Extract the full archive and run `python -m http.server 8000` in the extracted folder. Open `http://localhost:8000/predict.html`. V2 requires no live database or backend.
+Extract the full archive and run `python -m http.server 8000` in the extracted folder. Open `http://localhost:8000/predict.html`. Neither model requires a live database, server-side prediction API or running Databricks cluster.
 
-## One-time Databricks export (required for six-input predictions)
+## Reproduce the one-time Databricks export (completed for this release)
 
 1. Open the original Databricks workspace. Confirm the following saved artifacts exist and are the evaluated model and matching preprocessing pipeline from the Phase 3 MLlib notebook (10 trees, depth 6, threshold 0.20):
    - `/Volumes/workspace/default/dic_phase3_data/ml_models/random_forest_improved`
@@ -23,10 +19,10 @@ Extract the full archive and run `python -m http.server 8000` in the extracted f
 5. Open the predictor locally and refresh. The browser checks the exported parity records before enabling inference. Compare several new inputs against the original Spark pipeline. Validate supported and unsupported carrier/route combinations, overnight local times, and V2 operation.
 6. Publish the advanced model only after successful export and acceptance testing. The score is uncalibrated and compared against 0.20. The target is arrival delay of at least 15 minutes, not live flight status. Clock times are independently converted to minutes since local midnight as in Phase 3. Arrival day offset and timezone-based duration are not model features. Distance is estimated using modal training-set distance for that carrier/route.
 
-## GitHub update without losing your README or collaborators
+## GitHub deployment
 
-The full archive is based on the uploaded V8, not the later live repository with contributor and README updates. Use the separate GitHub patch ZIP to copy only changed files into your existing Git working directory. Run `git pull origin main` first. Do not replace `.git`, the professional README, or the `docs` folder. Add a short V9 status note to the existing README if desired, then review `git status` and `git diff` before committing. No history rewrite or force push is needed. Keep the V8 tag intact. If advanced inference is required for the public demo, do not push V9 until export is verified.
+Merge the verified `modification-9` branch into `main` only after reviewing the changes and testing both modes. Preserve the professional README, contributor credits, screenshots and V8 release tag. Confirm publication permission for the exported data and model. No credentials should be present in browser JavaScript.
 
 ## Verification scope
 
-Local Chromium tests cover the form and original V2 mode, including notebook examples and unavailable-model state. A synthetic scorer fixture tests algorithm mechanics only; it is not a trained model and is never included in the production payload. The actual Databricks exporter and original RF parity cannot be executed here because the saved model and Gold table are unavailable.
+Run `python tests/test_advanced_form.py` to check the active export and missing-model behavior on desktop and mobile. Run `python tests/smoke.py` for general website checks. Local numerical comparisons use reference results supplied by the Databricks export; they do not independently rerun the original Spark cluster or evaluate generalization performance.

@@ -1,10 +1,10 @@
-## Version 9 — Six-input predictor preparation (2026-12-03)
+## Version 9 — Advanced six-input prediction (2026-12-03)
 
-- Restored origin, destination, carrier, flight date, local departure time and local arrival time controls, retaining single dropdowns.
-- Added five exact historical examples from Phase 3 MLlib notebook cell 2, each populating all six fields. Existing V2 route examples and unsupported-route examples are retained and clearly labeled.
-- Kept all 550,872 genuine V2 classifications unchanged, using a distinct V2 action.
-- Added a portable Random Forest scorer and a Databricks export script with required Spark feature/score parity checks. The actual fitted RF artifacts are missing from the supplied archive; advanced inference remains unavailable until verified export.
-- Updated Home/Predict descriptions and browser regression tests. No research data, charts, map code or saved V2 data was changed.
+- Restored origin, destination, operating airline, date, local departure and arrival time controls with single dropdowns.
+- Integrated the fitted Phase 3 Spark MLlib Random Forest exported from Databricks: 10 trees, 771 features, 0.20 threshold, 15 airlines and 15,916 directional carrier-route combinations.
+- The browser verifies 160 exported Spark reference feature vectors and scores before enabling inference; invalid or missing exports fail closed.
+- Ten historical training-flight examples populate all six fields. The original 550,872 V2 classifications and separate V2 route examples remain unchanged.
+- Research reports, charts, map behavior and source datasets are unchanged. Advanced scores are uncalibrated research estimates, not live flight status.
 
 ## Version 8 — Stable map alignment and single airport selectors (2026-12-02)
 
