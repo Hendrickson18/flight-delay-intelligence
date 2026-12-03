@@ -19,6 +19,8 @@ PRED = (ROOT / 'assets/js/route-date-v2.js').read_text()
 PLANE = 'data:image/webp;base64,' + base64.b64encode((ROOT / 'assets/img/aircraft-hero.webp').read_bytes()).decode()
 PAGES = ['index', 'explore', 'predict', 'methodology', 'models', 'japan']
 
+ADV_DATA=(ROOT/'assets/js/advanced-rf-data.js').read_text()
+ADV=(ROOT/'assets/js/advanced-rf.js').read_text()
 def inline_page(name):
     html = (ROOT / f'{name}.html').read_text()
     html = html.replace('<link rel="stylesheet" href="assets/css/styles.css">', f'<style>{CSS}</style>')
@@ -29,8 +31,10 @@ def inline_page(name):
     html = html.replace('<script defer src="assets/js/airport-coordinates-extra.js"></script>', '')
     html = html.replace('<script defer src="assets/js/config.js"></script>', '')
     html = html.replace('<script defer src="assets/js/route-date-v2.js"></script>', '')
+    for f in ['advanced-rf-data','advanced-rf']:
+        html=html.replace(f'<script defer src="assets/js/{f}.js"></script>','')
     html = html.replace('src="assets/img/aircraft-hero.webp"', f'src="{PLANE}"')
-    return html.replace('</body>', f'<script>{DATA}</script><script>{EXTRA}</script><script>{PRED if name=="predict" else ""}</script><script>{NAMES}</script><script>{COORDS}</script><script>{JS}</script></body>')
+    return html.replace('</body>', f'<script>{DATA}</script><script>{EXTRA}</script><script>{PRED if name=="predict" else ""}</script><script>{NAMES}</script><script>{COORDS}</script><script>{ADV_DATA}</script><script>{ADV}</script><script>{JS}</script></body>')
 
 async def check_page(pg, name):
     errs=[]
@@ -103,11 +107,11 @@ async def main():
     print('OK explore filters, 363 airport summaries, route statistics and real heatmap')
     await check_page(page,'predict')
     assert await page.locator('#f-from-search, #f-to-search').count()==0
-    await page.click('#flight-form button[type=submit]')
+    await page.click('#v2-predict')
     assert 'Complete all three fields' in await page.locator('#flight-response').inner_text()
-    assert await page.locator('#f-dep').count()==0
-    assert await page.locator('#f-arr').count()==0
-    assert await page.locator('#f-airline').count()==0
+    assert await page.locator('#f-dep').count()==1
+    assert await page.locator('#f-arr').count()==1
+    assert await page.locator('#f-airline').count()==1
     assert await page.locator('[data-example-origin]').count()==13
     await page.click('[data-example-origin="JFK"][data-example-dest="LAX"]')
     assert await page.locator('#f-from').input_value()=='JFK'
@@ -116,14 +120,14 @@ async def main():
     assert 'Panama City, FL' in await page.locator('#f-from').inner_text()
     assert 'Escanaba, MI' in await page.locator('#f-from').inner_text()
     await page.fill('#f-date','2026-12-15')
-    await page.click('#flight-form button[type=submit]')
+    await page.click('#v2-predict')
     assert await page.locator('#flight-response').get_attribute('data-status')=='predicted'
     assert 'Los Angeles, CA' in await page.locator('#flight-response').inner_text()
     assert 'route-date-logreg-v2' in await page.locator('#flight-response').inner_text()
     assert '22,163' in await page.locator('#flight-response').inner_text()
     await page.select_option('#f-to','ORD')
     assert 'Ready to search' in await page.locator('#flight-response').inner_text()
-    print('OK three-input predictor, 13 examples, and genuine V2 MLlib output')
+    print('OK six-input form, separate three-input predictor, 13 examples, and genuine V2 MLlib output')
     await check_page(page,'methodology')
     assert all([not await page.locator(f'#phase-body-{i}').is_visible() for i in (1,2,3)])
     await page.click('[data-toggle-phase="1"]')
