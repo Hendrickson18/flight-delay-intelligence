@@ -254,6 +254,15 @@ This project was developed collaboratively by graduate students at the Universit
 
 All three team members receive equal credit for the research, development, and completion of this project.
 
+### Team Collaboration
+
+This project represents a collaborative effort across data
+analysis, machine learning, distributed computing, research,
+and interactive web development. All team members worked
+together toward the successful completion of Flight Delay
+Intelligence as part of the CSE 587 Data Intensive Computing
+course at the University at Buffalo.
+
 ## Publication and licensing
 
 Academic research showcase. No open-source license has been selected. Third-party data, imagery, and research materials remain subject to their respective terms. Public redistribution of the bundled research materials requires appropriate permissions.
