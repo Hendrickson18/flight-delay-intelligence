@@ -2,7 +2,7 @@
 
 **Big data analytics, machine learning, and an interactive aviation research dashboard**
 
-University at Buffalo · CSE 587 Data Intensive Computing · 2026 · Version 8
+University at Buffalo · CSE 587 Data Intensive Computing · 2026 · Version v9.0.0
 
 ![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white) ![Apache Spark](https://img.shields.io/badge/Apache_Spark-E25A1C?logo=apachespark&logoColor=white) ![Databricks](https://img.shields.io/badge/Databricks-FF3621?logo=databricks&logoColor=white) ![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black) ![HTML5](https://img.shields.io/badge/HTML5-E34F26?logo=html5&logoColor=white) ![CSS3](https://img.shields.io/badge/CSS3-1572B6?logo=css3&logoColor=white)
 
