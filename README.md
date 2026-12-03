@@ -2,7 +2,7 @@
 
 **Big data analytics, machine learning, and an interactive aviation research dashboard**
 
-University at Buffalo · CSE 587 Data Intensive Computing · 2026 · Modification 10 (local update; latest published release v9.0.0)
+University at Buffalo · CSE 587 Data Intensive Computing · 2026 · Modification 10 (development branch; latest published release v9.0.0)
 
 ![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white) ![Apache Spark](https://img.shields.io/badge/Apache_Spark-E25A1C?logo=apachespark&logoColor=white) ![Databricks](https://img.shields.io/badge/Databricks-FF3621?logo=databricks&logoColor=white) ![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black) ![HTML5](https://img.shields.io/badge/HTML5-E34F26?logo=html5&logoColor=white) ![CSS3](https://img.shields.io/badge/CSS3-1572B6?logo=css3&logoColor=white)
 
@@ -176,7 +176,7 @@ Precision measures the share of positive predictions that are actual delays; rec
 
 #### Historical and custom modes: Phase 3 Random Forest
 
-1. Select origin airport, destination airport, operating airline, flight date, scheduled departure and scheduled arrival. The ten historical example buttons automatically fill all six fields.
+1. Select origin airport, destination airport, operating airline, flight date, scheduled departure and scheduled arrival. The ten historical example buttons automatically fill all six fields. Type the hour and exact minute directly, choose AM or PM, or use the optional adjustment arrows. No time-selection popup is required.
 2. Historical mode filters destination and airline choices to observed directional carrier-route combinations. Custom mode permits any distinct fitted airport codes and fitted airline. Both use the original carrier-route modal distance when available.
 3. The date supplies year, month, day of month, ISO weekday and weekend indicator. Departure and arrival are independently converted to minutes since local midnight at their respective airports.
 4. The fitted category mappings and numeric features produce the original 771-element feature vector. The browser traverses all ten trained decision trees and averages their leaf class scores.
@@ -268,7 +268,7 @@ python tests/test_map_alignment.py
 python tests/test_advanced_form.py
 ```
 
-The advanced export contains 160 Spark reference cases, which matched the browser feature vectors and scores in local verification. Both prediction outcomes were also checked through the V9 interface. Modification 10 desktop and mobile form tests passed locally, including the ten examples and an unseen combination. The archived V2 export check also passed. Full deployed-site verification is separate.
+The advanced export contains 160 Spark reference cases, which matched the browser feature vectors and scores in local verification. Both prediction outcomes were also checked through the V9 interface. Modification 10 local Chromium tests cover all six pages, desktop and mobile prediction forms, all 60 minutes, noon and midnight, invalid times, ten historical examples, an unseen combination, and map alignment at four viewport sizes. Research data, all 363 airport labels, the archived 550,872 V2 classifications, and the optional service contract were also checked. Full deployed-site verification is separate.
 
 Some included scripts explicitly reference `/usr/bin/chromium`, the Linux test environment used during development. On Windows or other environments, adjust the executable path in a local test copy or configure Playwright to use its installed Chromium. The website itself does not require these test dependencies.
 

@@ -362,8 +362,8 @@ function predict(){
       <div class="field"><label for="f-to">Destination airport *</label><select class="control" id="f-to" required><option value="">Choose destination</option>${options}</select></div>
       <div class="field"><label for="f-airline">Operating airline *</label><select class="control" id="f-airline" required><option value="">Choose airline</option>${airlineOptions}</select></div>
       <div class="field"><label for="f-date">Scheduled flight date *</label><input class="control" type="date" id="f-date" required></div>
-      <div class="field"><label for="f-dep">Scheduled departure *</label><input class="control" type="time" id="f-dep" step="60" required><small>Origin airport local time</small></div>
-      <div class="field"><label for="f-arr">Scheduled arrival *</label><input class="control" type="time" id="f-arr" step="60" required><small>Destination airport local time</small></div></div>
+      ${inlineTimeField('f-dep','Scheduled departure','Origin airport local time')}
+      ${inlineTimeField('f-arr','Scheduled arrival','Destination airport local time')}</div>
       <div class="predict-actions"><button class="btn btn-primary" id="advanced-predict" type="submit">${I('radar')} Predict arrival delay risk ${I('arrow')}</button><p class="fineprint mb-0">${rf?'Uses all six inputs plus a historical or estimated distance.':'Advanced inference requires the original fitted Random Forest export. No advanced result will be invented.'} Local clock times are used independently; overnight flights are allowed.</p></div>
     </form>
   </section>
@@ -378,6 +378,31 @@ function predict(){
  ${[['route','Route airports','Origin and destination encode geographic and airport-level historical patterns.'],['calendar','Calendar patterns','The date contributes year, month, day of month, ISO weekday and weekend indicator.'],['brain','Scheduled times and distance','Local scheduled departure and arrival times and a distance feature complete the numerical inputs.']].map(x=>`<article class="detail-card">${I(x[0],'lg')}<h3 style="font-size:17px;margin:14px 0 8px">${x[1]}</h3><p>${x[2]}</p></article>`).join('')}</div><div class="note mt-18">${I('info')}<div><strong>Important limitation:</strong> Custom combinations may never have operated. Estimated distances may differ from actual direct flight distances. The model does not know live weather, flight number or aircraft rotation.</div></div></section>
  </div></main>`;
 }
+function inlineTimeField(id,title,local){
+ const unit=(key,label)=>`<div class="time-unit"><label for="${id}-${key}">${label}</label><button type="button" data-step="1" data-unit="${key}" aria-label="Increase ${title} ${label}">⌃</button><input class="control time-number" id="${id}-${key}" type="text" inputmode="numeric" maxlength="2" autocomplete="off" placeholder="${key==='hour'?'hh':'mm'}" aria-label="${title} ${label}" required><button type="button" data-step="-1" data-unit="${key}" aria-label="Decrease ${title} ${label}">⌄</button></div>`;
+ return `<div class="field"><div class="inline-time" id="${id}-editor" role="group" aria-labelledby="${id}-label"><span class="time-title" id="${id}-label">${title} *</span><div class="time-layout">${unit('hour','Hour')}<span class="time-colon" aria-hidden="true">:</span>${unit('minute','Minute')}<div class="time-period" role="group" aria-label="${title} period"><button type="button" data-period="AM" aria-pressed="true">AM</button><button type="button" data-period="PM" aria-pressed="false">PM</button></div></div><input type="hidden" id="${id}"><div class="time-summary"><span>Selected time</span><strong id="${id}-summary">—</strong></div><small id="${id}-error" class="time-error" hidden>Enter an hour from 1–12 and a minute from 00–59.</small><small>${local}</small></div></div>`;
+}
+function initInlineTime(id,onEdit){
+ const root=$(id+'-editor'),hour=$(id+'-hour'),minute=$(id+'-minute'),value=$(id),summary=$(id+'-summary'),error=$(id+'-error');
+ let period='AM';const pad=n=>String(n).padStart(2,'0');
+ const valid=(el,min,max)=>/^\d{1,2}$/.test(el.value)&&Number(el.value)>=min&&Number(el.value)<=max;
+ function sync(notify=false,show=false){
+  const h=valid(hour,1,12),m=valid(minute,0,59);value.value=h&&m?`${pad(Number(hour.value)%12+(period==='PM'?12:0))}:${pad(Number(minute.value))}`:'';
+  summary.textContent=value.value?`${pad(Number(hour.value))}:${pad(Number(minute.value))} ${period}`:'—';
+  for(const b of root.querySelectorAll('[data-period]'))b.setAttribute('aria-pressed',String(b.dataset.period===period));
+  hour.setAttribute('aria-invalid',String(show&&!h));minute.setAttribute('aria-invalid',String(show&&!m));error.hidden=!(show&&(!h||!m));
+  if(notify)onEdit();return Boolean(value.value);
+ }
+ function step(el,delta){const isHour=el===hour,min=isHour?1:0,max=isHour?12:59,range=max-min+1;el.value=pad(valid(el,min,max)?((Number(el.value)-min+delta+range)%range)+min:(isHour?12:0));sync(true);}
+ for(const el of [hour,minute]){
+  el.addEventListener('input',()=>{el.value=el.value.replace(/[^0-9]/g,'').slice(0,2);sync(true);});
+  el.addEventListener('blur',()=>{if(valid(el,el===hour?1:0,el===hour?12:59))el.value=pad(Number(el.value));sync(false,Boolean(hour.value||minute.value));});
+  el.addEventListener('keydown',e=>{if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();step(el,e.key==='ArrowUp'?1:-1);}});
+ }
+ root.querySelectorAll('[data-step]').forEach(b=>b.addEventListener('click',()=>step(b.dataset.unit==='hour'?hour:minute,Number(b.dataset.step))));
+ root.querySelectorAll('[data-period]').forEach(b=>b.addEventListener('click',()=>{period=b.dataset.period;sync(true);}));
+ return {set(time){const [h,m]=time.split(':').map(Number);hour.value=pad(h%12||12);minute.value=pad(m);period=h>=12?'PM':'AM';sync();},validate(){return sync(false,true);}};
+}
 function initPredict(){
  const form=$('flight-form'),response=$('flight-response');if(!form)return;
  const rf=window.FDI_ADVANCED?.readyModel(), coverage=rf?window.FDI_ADVANCED.coverage(rf):null;
@@ -390,12 +415,13 @@ function initPredict(){
  const update=()=>{const a=$('f-from').value,b=$('f-to').value;$('preview-from').textContent=a||'—';$('preview-to').textContent=b||'—';$('preview-from-name').textContent=a?airportPlace(a):'Choose origin';$('preview-to-name').textContent=b?airportPlace(b):'Choose destination';};
  function showError(title,detail){response.className='analysis-result';response.dataset.status='error';response.innerHTML=`<strong class="amber">${safe(title)}</strong><p>${safe(detail)}</p>`;}
  function reset(){response.className='empty-result';response.dataset.status='changed';response.innerHTML=`${I('radar')}<h3>Ready to search</h3><p>Enter all six fields for a Random Forest assessment.</p>`;}
- ['flight-mode','f-from','f-to','f-airline','f-date','f-dep','f-arr'].forEach(id=>$(id).addEventListener('change',()=>{refresh();update();reset()}));
+ const departure=initInlineTime('f-dep',reset),arrival=initInlineTime('f-arr',reset);
+ ['flight-mode','f-from','f-to','f-airline','f-date'].forEach(id=>$(id).addEventListener('change',()=>{refresh();update();reset()}));
  const today=new Date();today.setDate(today.getDate()+7);$('f-date').value=`${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
  refresh();update();
- document.querySelectorAll('[data-flight-example]').forEach(btn=>btn.addEventListener('click',()=>{const r=examples[Number(btn.dataset.flightExample)];$('flight-mode').value='historical';refresh();$('f-from').value=r[0];refresh();$('f-to').value=r[1];refresh();$('f-airline').value=r[2];['f-date','f-dep','f-arr'].forEach((id,i)=>$(id).value=r[i+3]);update();reset();$('f-from').focus();}));
+ document.querySelectorAll('[data-flight-example]').forEach(btn=>btn.addEventListener('click',()=>{const r=examples[Number(btn.dataset.flightExample)];$('flight-mode').value='historical';refresh();$('f-from').value=r[0];refresh();$('f-to').value=r[1];refresh();$('f-airline').value=r[2];$('f-date').value=r[3];departure.set(r[4]);arrival.set(r[5]);update();reset();$('f-from').focus();}));
  const distanceLabels={'carrier-route':'Historical carrier-route distance','other-carrier-or-direction':'Historical airport-pair distance','great-circle':'Estimated great-circle distance','historical-path':'Estimated historical-leg distance'};
- form.addEventListener('submit',e=>{e.preventDefault();const a=$('f-from').value,b=$('f-to').value,date=$('f-date').value;
+ form.addEventListener('submit',e=>{e.preventDefault();const depValid=departure.validate(),arrValid=arrival.validate();if(!depValid||!arrValid){showError('Complete all six fields.','Enter valid local scheduled times: hours 1–12, minutes 00–59, and AM or PM.');return;}const a=$('f-from').value,b=$('f-to').value,date=$('f-date').value;
  const input={origin:a,destination:b,date,airline:$('f-airline').value,departure:$('f-dep').value,arrival:$('f-arr').value};
  if(Object.values(input).some(v=>!v)){showError('Complete all six fields.','Select two airports, an operating airline, date, departure and arrival times.');return;}
  if(!rf){showError('Advanced ML model not connected.','The verified fitted Random Forest export is unavailable. No prediction can be generated.');return;}

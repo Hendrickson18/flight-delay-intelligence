@@ -16,8 +16,12 @@ The full coordinate data could not be downloaded during local development. Optio
 
 V2 data files remain archived, but the Predict Delay UI no longer loads or uses them. The Home teaser has been updated; other pages' functionality remains unchanged.
 
+## Inline time entry
+
+Type the hour (1–12) and any minute (00–59), then choose AM or PM. Optional arrows adjust the individual fields. The selected time is shown immediately; historical examples populate both editors. Invalid or incomplete times prevent inference. Canonical 24-hour HH:MM values are passed to the existing model, with separate airport-local times and overnight support. On small screens the time editors occupy separate rows.
+
 ## Local verification
 
 Run `python -m http.server 8000` and open `http://localhost:8000/predict.html`. In the historical mode test ATL–RDU DL (2025-10-02 16:32–17:51) and BNA–LAX AA (2024-04-04 07:30–10:05). In custom mode test ABR–ACK NK (2026-12-25 07:05–20:02); with the bundled empty coordinate asset the historical-leg estimate is 1472 miles, score 0.2186, DELAYED, experimental. Other coordinates could change this result.
 
-`python tests/test_advanced_form.py` passed on desktop and mobile locally. `python tests/test_offline_model.py` passed all 550872 archived V2 data comparisons. No live deployment is modified by this patch.
+Local verification covers `tests/test_advanced_form.py`, `tests/smoke.py`, `tests/test_map_alignment.py`, `tests/test_airport_labels.py`, `tests/verify_research.py`, `tests/test_offline_model.py`, and the optional service contract (`python -m pytest -q tests/test_route_date_service.py`). The browser tests use Chromium and locally assembled pages; live deployment is separate.
