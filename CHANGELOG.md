@@ -1,3 +1,12 @@
+## Modification 10 — Historical and experimental custom flights (2026-12-03)
+
+- Added dependent airport and airline selections in historical mode, and unrestricted fitted categories in experimental custom mode.
+- Preserved the original trained Random Forest, threshold, reference cases and historical examples.
+- Added transparent distance fallback using historical airport-pair distances, available geographic coordinates, or shortest historical-leg distance proxy.
+- Added inline editable departure and arrival hours/minutes with AM/PM, optional adjustment arrows, validation and responsive layout; no native or custom time popup.
+- Removed V2 controls and predefined routes from Predict Delay; retained archived model assets and research. Updated the Home predictor teaser to match.
+- Custom scores are uncalibrated and have no established accuracy on unseen carrier-route combinations.
+
 ## Version 9 — Advanced six-input prediction (2026-12-03)
 
 - Restored origin, destination, operating airline, date, local departure and arrival time controls with single dropdowns.

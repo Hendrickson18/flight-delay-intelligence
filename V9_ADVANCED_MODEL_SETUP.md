@@ -1,5 +1,7 @@
 # Version 9 — Advanced prediction setup
 
+> Historical V9 instructions. Modification 10 removes the V2 interface and adds custom flights; see [V10_CUSTOM_PREDICTION.md](V10_CUSTOM_PREDICTION.md).
+
 ## Implemented and connected
 
 The six-input form runs the fitted Phase 3 Random Forest locally in the browser. The export is stored in `assets/js/advanced-rf-data.js` and scored by `assets/js/advanced-rf.js`. It includes 10 trees, 771 features, 15 airlines, 15,916 directional carrier-route combinations, ten historical training-flight examples and 160 Spark reference cases. The browser verifies the reference feature vectors and scores before activating inference. The separate V2 action preserves the original route/date classifications and ignores airline and clock times. A missing or invalid advanced export fails closed.

@@ -60,10 +60,12 @@ async def main():
             await page.locator('[data-map-zoom="reset"]').click()
             await assert_fit(page)
             await page.set_content(inline_page('predict'),wait_until='load')
-            expected=await page.evaluate('''()=>[...new Set([...window.FDI_ROUTE_DATE_V2.airportCodes,...Array.from(document.querySelectorAll('[data-example-origin]')).flatMap(e=>[e.dataset.exampleOrigin,e.dataset.exampleDest])])].sort()''')
-            for selector in ['#f-from','#f-to']:
-                actual=await page.locator(selector+' option').evaluate_all('(els)=>els.map(el=>el.value)')
-                assert actual==['',*expected], (len(actual),len(expected))
+            assert await page.locator('#f-to').is_disabled()
+            await page.select_option('#flight-mode','custom')
+            await page.select_option('#f-from','BUF')
+            assert await page.locator('#f-from option').count()==364
+            assert await page.locator('#f-to option').count()==363
+            assert await page.locator('#f-to option[value="BUF"]').count()==0
             assert await page.locator('#f-from-search,#f-to-search').count()==0
             assert not errors,errors
             print(f'PASS {width}x{height}: fit, zoom, marker click, pan preservation, route controls, reset and predictor dropdowns')

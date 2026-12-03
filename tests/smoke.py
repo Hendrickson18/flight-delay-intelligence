@@ -107,27 +107,14 @@ async def main():
     print('OK explore filters, 363 airport summaries, route statistics and real heatmap')
     await check_page(page,'predict')
     assert await page.locator('#f-from-search, #f-to-search').count()==0
-    await page.click('#v2-predict')
-    assert 'Complete all three fields' in await page.locator('#flight-response').inner_text()
-    assert await page.locator('#f-dep').count()==1
-    assert await page.locator('#f-arr').count()==1
-    assert await page.locator('#f-airline').count()==1
-    assert await page.locator('[data-example-origin]').count()==13
-    await page.click('[data-example-origin="JFK"][data-example-dest="LAX"]')
-    assert await page.locator('#f-from').input_value()=='JFK'
-    assert await page.locator('#f-to').input_value()=='LAX'
-    assert 'Los Angeles, CA' in await page.locator('#preview-to-name').inner_text()
-    assert 'Panama City, FL' in await page.locator('#f-from').inner_text()
-    assert 'Escanaba, MI' in await page.locator('#f-from').inner_text()
-    await page.fill('#f-date','2026-12-15')
-    await page.click('#v2-predict')
-    assert await page.locator('#flight-response').get_attribute('data-status')=='predicted'
-    assert 'Los Angeles, CA' in await page.locator('#flight-response').inner_text()
-    assert 'route-date-logreg-v2' in await page.locator('#flight-response').inner_text()
-    assert '22,163' in await page.locator('#flight-response').inner_text()
-    await page.select_option('#f-to','ORD')
-    assert 'Ready to search' in await page.locator('#flight-response').inner_text()
-    print('OK six-input form, separate three-input predictor, 13 examples, and genuine V2 MLlib output')
+    await page.click('#advanced-predict')
+    assert 'Complete all six fields' in await page.locator('#flight-response').inner_text()
+    assert await page.locator('#v2-predict,[data-example-origin]').count()==0
+    assert await page.locator('[data-flight-example]').count()==10
+    await page.locator('[data-flight-example="0"]').evaluate('(el)=>el.click()')
+    await page.locator('#advanced-predict').evaluate('(el)=>el.click()')
+    assert await page.locator('#flight-response').get_attribute('data-status')=='advanced-predicted'
+    print('OK six-input Random Forest historical example')
     await check_page(page,'methodology')
     assert all([not await page.locator(f'#phase-body-{i}').is_visible() for i in (1,2,3)])
     await page.click('[data-toggle-phase="1"]')
