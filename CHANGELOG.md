@@ -1,3 +1,11 @@
+## Version 9 — Six-input predictor preparation (2026-12-03)
+
+- Restored origin, destination, carrier, flight date, local departure time and local arrival time controls, retaining single dropdowns.
+- Added five exact historical examples from Phase 3 MLlib notebook cell 2, each populating all six fields. Existing V2 route examples and unsupported-route examples are retained and clearly labeled.
+- Kept all 550,872 genuine V2 classifications unchanged, using a distinct V2 action.
+- Added a portable Random Forest scorer and a Databricks export script with required Spark feature/score parity checks. The actual fitted RF artifacts are missing from the supplied archive; advanced inference remains unavailable until verified export.
+- Updated Home/Predict descriptions and browser regression tests. No research data, charts, map code or saved V2 data was changed.
+
 ## Version 8 — Stable map alignment and single airport selectors (2026-12-02)
 
 - Separated map zoom controls from the geographic canvas to avoid flex and scrolling layout conflicts.
